@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Royal Casino Wheel - Zako</title>
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  
+  body {
+    background: radial-gradient(circle at center, #8b0000 0%, #4a0000 100%);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    overflow: hidden;
+    position: relative;
+  }
+
+  /* Orqa fondagi tekstura */
+  body::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: url('https://www.transparenttextures.com/patterns/dark-leather.png');
+    opacity: 0.2;
+    z-index: -1;
+  }
+
+  /* Oltin tangalar animatsiyasi */
+  .coin {
+    position: fixed;
+    width: 20px; height: 20px;
+    background: linear-gradient(45deg, #FFD700, #FDB931);
+    border-radius: 50%;
+    box-shadow: inset 0 0 5px rgba(0,0,0,0.3), 0 0 10px rgba(255,215,0,0.4);
+    animation: coinFall linear infinite;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  @keyframes coinFall {
+    0% { transform: translateY(-10vh) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+  }
+
+  .wheel-wrapper {
+    position: relative;
+    padding: 12px;
+    border-radius: 50%;
+    background: conic-gradient(#FFD700, #DAA520, #B8860B, #FFD700);
+    box-shadow: 0 0 50px rgba(0, 0, 0, 0.7), 0 0 30px rgba(218, 165, 32, 0.5);
+    width: 90vw;
+    height: 90vw;
+    max-width: 480px;
+    max-height: 480px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 10;
+  }
+
+  canvas {
+    width: 100% !important;
+    height: 100% !important;
+    border-radius: 50%;
+    background: #111;
+    transition: transform 6s cubic-bezier(0.1, 0, 0.1, 1);
+    border: 6px solid #1a1a1a;
+  }
+
+  .pointer {
+    position: absolute;
+    top: -15px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 40px;
+    height: 50px;
+    background: #FFD700;
+    clip-path: polygon(50% 100%, 0 0, 100% 0);
+    z-index: 100;
+    filter: drop-shadow(0 0 12px rgba(255, 215, 0, 0.8));
+  }
+
+  .spinBtn {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 85px;
+    height: 85px;
+    background: #111;
+    color: #FFD700;
+    border: 4px solid #DAA520;
+    border-radius: 50%;
+    font-size: 18px;
+    font-weight: 900;
+    cursor: pointer;
+    z-index: 110;
+    box-shadow: 0 0 20px rgba(0,0,0,0.6);
+    transition: 0.3s;
+  }
+
+  .spinBtn:hover:not(:disabled) {
+    background: #cc0000;
+    color: #fff;
+    transform: translate(-50%, -50%) scale(1.1);
+  }
+
+  /* Popup */
+  .popup {
+    position: fixed;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(0,0,0,0.95);
+    display: none;
+    justify-content: center;
+    align-items: center;
+    z-index: 200;
+    backdrop-filter: blur(5px);
+  }
+
+  .popupBox {
+    background: linear-gradient(135deg, #1e1e2e, #111);
+    padding: 40px;
+    border-radius: 25px;
+    text-align: center;
+    border: 3px solid #DAA520;
+    color: white;
+    width: 85%;
+    max-width: 350px;
+    box-shadow: 0 0 50px rgba(218, 165, 32, 0.3);
+  }
+
+  .popupBox h2 { font-size: 28px; margin: 15px 0; color: #fff; }
+  .popupBox p { color: #DAA520; font-weight: bold; text-transform: uppercase; }
+
+  .claim-btn {
+    background: #FFD700;
+    color: #000;
+    padding: 15px 20px;
+    border: none;
+    border-radius: 12px;
+    font-size: 18px;
+    font-weight: bold;
+    cursor: pointer;
+    width: 100%;
+    margin-top: 20px;
+    transition: 0.3s;
+  }
+
+  .claim-btn:hover { background: #fff; transform: translateY(-3px); }
+</style>
+</head>
+<body>
+
+<script>
+  for(let i=0; i<20; i++) {
+    const left = Math.random() * 100;
+    const duration = 3 + Math.random() * 5;
+    const delay = Math.random() * 5;
+    document.write(`<div class="coin" style="left: ${left}vw; animation-duration: ${duration}s; animation-delay: ${delay}s;"></div>`);
+  }
+</script>
+
+<div class="wheel-wrapper" id="wrapper">
+  <div class="pointer" id="pointer"></div>
+  <canvas id="wheel" width="500" height="500"></canvas>
+  <button class="spinBtn" id="spin">GO!</button>
+</div>
+
+<div class="popup" id="popup">
+  <div class="popupBox">
+    <p>Tabriklaymiz!</p>
+    <h2 id="result"></h2>
+    <button class="claim-btn" onclick="redirectToTelegram()">SOVG'ANI OLISH</button>
+  </div>
+</div>
+
+<script>
+const canvas = document.getElementById("wheel");
+const ctx = canvas.getContext("2d");
+const spinBtn = document.getElementById("spin");
+
+// Telegram sozlamalari
+const MY_USERNAME = "YOUR_TELEGRAM_USERNAME"; // SHU YERGA USERNAME YOZING
+
+const prizes = [
+  { name: "iPhone 17", weight: 1, color: "#d63031" },
+  { name: "100$", weight: 5, color: "#2d3436" },
+  { name: "Try Again", weight: 40, color: "#d63031" },
+  { name: "MacBook", weight: 1, color: "#2d3436" },
+  { name: "PS5 Pro", weight: 2, color: "#d63031" },
+  { name: "AirPods", weight: 8, color: "#2d3436" },
+  { name: "Yandex", weight: 20, color: "#d63031" },
+  { name: "Powerbank", weight: 10, color: "#2d3436" },
+  { name: "Mystery", weight: 3, color: "#d63031" },
+  { name: "T-shirt", weight: 10, color: "#2d3436" }
+];
+
+const numSegments = prizes.length;
+const arc = 2 * Math.PI / numSegments;
+let currentRotation = 0;
+
+function drawWheel() {
+  for (let i = 0; i < numSegments; i++) {
+    let angle = i * arc;
+    ctx.beginPath();
+    ctx.fillStyle = prizes[i].color;
+    ctx.moveTo(250, 250);
+    let startAngle = angle - Math.PI/2 - (arc/2);
+    ctx.arc(250, 250, 250, startAngle, startAngle + arc);
+    ctx.fill();
+    ctx.strokeStyle = "rgba(255,215,0,0.3)";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    ctx.save();
+    ctx.translate(250, 250);
+    ctx.rotate(startAngle + arc/2);
+    ctx.fillStyle = "#fff";
+    ctx.font = "bold 18px Arial";
+    ctx.textAlign = "right";
+    ctx.fillText(prizes[i].name, 230, 8);
+    ctx.restore();
+  }
+}
+drawWheel();
+
+function getWeightedPrize() {
+  let totalWeight = prizes.reduce((sum, p) => sum + p.weight, 0);
+  let random = Math.random() * totalWeight;
+  for (let i = 0; i < prizes.length; i++) {
+    if (random < prizes[i].weight) return i;
+    random -= prizes[i].weight;
+  }
+  return 0;
+}
+
+spinBtn.onclick = () => {
+  if (spinBtn.disabled) return;
+  spinBtn.disabled = true;
+  
+  const prizeIndex = getWeightedPrize();
+  const segmentDeg = 360 / numSegments;
+  const extraSpins = 360 * 10; 
+  const stopAt = (numSegments - prizeIndex) * segmentDeg;
+  
+  const finalRotation = currentRotation + extraSpins + (stopAt - (currentRotation % 360));
+  canvas.style.transform = `rotate(${finalRotation}deg)`;
+  currentRotation = finalRotation;
+
+  setTimeout(() => {
+    spinBtn.disabled = false;
+    confetti({ 
+      particleCount: 200, 
+      spread: 80, 
+      origin: { y: 0.6 },
+      colors: ['#FFD700', '#ffffff', '#d63031']
+    });
+    
+    document.getElementById("result").innerText = prizes[prizeIndex].name;
+    document.getElementById("popup").style.display = "flex";
+  }, 6000);
+};
+
+function redirectToTelegram() {
+  const prize = document.getElementById("result").innerText;
+  const message = encodeURIComponent(`Salom! Men Lucky Wheel o'yinida qatnashdim va [${prize}] sovg'asini yutib oldim! 🎁`);
+window.location.href = `https://t.me/asad_safarov?text=${message}`;
+}
+
+function closePopup() { document.getElementById("popup").style.display = "none"; }
+</script>
+</body>
+</html>
